@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Building a PWA That Feels Like a Native iOS App in 2026 - Matt Segar</title>
+
+    <!-- Favicon -->
+    <link rel="icon" href="../../assets/favicon_io/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="../../assets/favicon_io/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" sizes="180x180" href="../../assets/favicon_io/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon_io/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../assets/favicon_io/favicon-16x16.png">
+    <link rel="manifest" href="../../assets/favicon_io/site.webmanifest">
+    
+    <!-- Primary Meta Tags -->
+    <meta name="description" content="How I built a self-hosted PWA with SvelteKit, SQLite, Litestream, and Dokploy that looks and behaves like a native iPhone app, using an AI procedure-note scribe as the example. Service workers, safe areas, Liquid Glass, offline audio, idempotent sync, and the iOS quirks that still bite.">
+    <meta name="author" content="Matt Segar">
+    <meta name="keywords" content="text, class, title, marker, path">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://segar.me/blog/posts/pwa_native_ios.html">
+    <meta property="og:title" content="Building a PWA That Feels Like a Native iOS App in 2026 - Matt Segar">
+    <meta property="og:description" content="How I built a self-hosted PWA with SvelteKit, SQLite, Litestream, and Dokploy that looks and behaves like a native iPhone app, using an AI procedure-note scribe as the example. Service workers, safe areas, Liquid Glass, offline audio, idempotent sync, and the iOS quirks that still bite.">
+    <meta property="og:image" content="../assets/images/pwa-native-ios.png">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://segar.me/blog/posts/pwa_native_ios.html">
+    <meta property="twitter:title" content="Building a PWA That Feels Like a Native iOS App in 2026 - Matt Segar">
+    <meta property="twitter:description" content="How I built a self-hosted PWA with SvelteKit, SQLite, Litestream, and Dokploy that looks and behaves like a native iPhone app, using an AI procedure-note scribe as the example. Service workers, safe areas, Liquid Glass, offline audio, idempotent sync, and the iOS quirks that still bite.">
+    <meta property="twitter:image" content="../assets/images/pwa-native-ios.png">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://segar.me/blog/posts/pwa_native_ios.html">
+    
+    <!-- Structured Data for SEO -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "Building a PWA That Feels Like a Native iOS App in 2026",
+      "description": "How I built a self-hosted PWA with SvelteKit, SQLite, Litestream, and Dokploy that looks and behaves like a native iPhone app, using an AI procedure-note scribe as the example. Service workers, safe areas, Liquid Glass, offline audio, idempotent sync, and the iOS quirks that still bite.",
+      "image": "../assets/images/pwa-native-ios.png",
+      "author": {
+        "@type": "Person",
+        "name": "Matt Segar"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Matt Segar",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://segar.me/assets/images/logo_name.webp"
+        }
+      },
+      "datePublished": "2026-11-12T00:00:00.000Z",
+      "dateModified": "2026-11-12T00:00:00.000Z",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://segar.me/blog/posts/pwa_native_ios.html"
+      },
+      "keywords": "text, class, title, marker, path"
+    }
+    </script>
+    
+    <link rel="stylesheet" href="../../assets/css/normalize.css">
+    <link rel="stylesheet" href="../../assets/css/styles.css?v=4b02a2ec">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Blog post specific styles */
+        .post-header {
+            margin-bottom: 40px;
+        }
+        
+        .post-title {
+            font-size: 2.4rem;
+            margin-bottom: 10px;
+        }
+        
+        .post-meta {
+            font-size: 0.9rem;
+            color: var(--light-text);
+            margin-bottom: 20px;
+        }
+        
+        .post-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .post-content h2 {
+            margin-top: 40px;
+            margin-bottom: 20px;
+        }
+        
+        .post-content p {
+            margin-bottom: 20px;
+        }
+        
+        .post-content img {
+            max-width: 100%;
+            height: auto;
+            margin: 30px 0;
+            border-radius: 5px;
+        }
+        
+        .post-content pre {
+            background-color: var(--light-background);
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        
+        .post-content code {
+            font-family: monospace;
+            background-color: var(--light-background);
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        
+        .post-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .post-nav a {
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+            text-decoration: none;
+        }
+
+    </style>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N9RJDGM699"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-N9RJDGM699');
+    </script>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <a href="../../index.html" class="logo-link">
+                    <img src="../../assets/images/logo_color.webp" alt="Matt Segar Logo" class="logo-image light-logo" width="40" height="40">
+                    <img src="../../assets/images/logo_dark.webp" alt="Matt Segar Logo" class="logo-image dark-logo" width="40" height="40">
+                    <span class="site-name">Matt Segar</span>
+                </a>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="../../index.html">Home</a></li>
+                    <li><a href="../../patients/index.html">For Patients</a></li>
+                    <li><a href="../../cv.html">CV</a></li>
+                    <li><a href="../index.html" class="active">Blog</a></li>
+                    <li class="dropdown">
+                        <a class="nav-link" tabindex="0" role="button" aria-haspopup="true">Innovations</a>
+                        <div class="dropdown-content">
+                            <a href="../../book.html">ML Book</a>
+                            <a href="../../job-search-book.html">Physician's Job Search Playbook</a>
+                            <a href="../../valabformatter/index.html">CPRS Lab Formatter</a>
+                            <a href="../../eplog.html">EPLog</a>
+                        </div>
+                    </li>
+                    <li class="theme-toggle">
+                        <button id="theme-toggle-btn" aria-label="Toggle dark mode">
+                            <span class="light-icon">☀️</span>
+                            <span class="dark-icon">🌙</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="container">
+            <article class="post-content">
+                <header class="post-header">
+                    <h1 class="post-title">Building a PWA That Feels Like a Native iOS App in 2026</h1>
+                    <div class="post-meta">
+                        <time datetime="2026-11-12T00:00:00.000Z">November 12, 2026</time>
+                    </div>
+                </header>
+                
+                <div class="post-body">
+                    <p>I have a native iOS app, <a href="/eplog.html">EPLog</a>, that logs my electrophysiology cases. This year I ported it to the web as a progressive web app, and then added a feature the iOS app never had: a scribe. I&#39;ve used <a href="/blog/posts/doximity.html">Doximity Scribe for clinic visits</a> and <a href="/blog/posts/doximity_precharting.html">precharting</a>, but procedure notes follow a fixed structure, and I wanted one built around how I dictate them. I dictate a procedure into my phone, the server transcribes it, Claude pulls out the structured fields, and code assembles the procedure note and discharge summary. On the computer, the same dictation is waiting, ready to copy.</p>
+<p>I built the PWA as the compromise version, and now I use it instead of the native app. It installs to the home screen, opens full screen, has a floating tab bar, slides between pages like UIKit, works offline, and updates on <code>git push</code> with no App Store review.</p>
+<p>The scribe makes a good test case because it hits the four things PWAs handle worst on iOS: the microphone, backgrounding, flaky hospital Wi-Fi, and syncing between devices.</p>
+<p><strong>A note on data:</strong> every dictation, transcript, and note in this post is fictional. No PHI appears in the text, screenshots, or code. If you build something like this for real patient data, the compliance questions (BAAs with your speech-to-text vendor, LLM provider, object storage, and host, plus your institution&#39;s policy) come before any of the code below.</p>
+<h2 id="the-stack">The Stack</h2>
+<p>One user, one container, one database file:</p>
+<ul>
+<li><strong>SvelteKit</strong> with <code>adapter-node</code> serves the UI and the API from the same process.</li>
+<li><strong>SQLite</strong> through <code>better-sqlite3</code> and Drizzle, in WAL mode.</li>
+<li><strong>Litestream</strong> streams every write to Cloudflare R2.</li>
+<li><strong>Dokploy</strong> builds and runs the container on a small VPS, with Traefik in front for TLS.</li>
+<li><strong>A service worker</strong> caches the app shell. <strong>IndexedDB</strong> holds anything that has not reached the server yet.</li>
+<li><strong>ElevenLabs Scribe v2 Medical</strong> for speech-to-text, and <strong>Claude Haiku</strong> for field extraction.</li>
+</ul>
+<p>A single-user app has no use for Postgres, Redis, or a job queue. Each service I skip is one less thing to fail at 7 a.m. before a case.</p>
+<figure class="diagram">
+<svg viewBox="0 0 480 580" role="img" aria-labelledby="stack-title stack-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="stack-title">How a request reaches the app</title>
+<desc id="stack-desc">The installed iPhone app and a laptop browser connect through Cloudflare and Traefik to a single Docker container deployed by Dokploy. Inside, Litestream runs as the parent process of the SvelteKit app, which reads and writes a SQLite database on a /data volume. Litestream streams the database's write-ahead log to Cloudflare R2. The app calls ElevenLabs for speech-to-text and Claude Haiku for field extraction.</desc>
+<defs><marker id="stack-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="d-box" x="20" y="10" width="210" height="56" rx="8"/>
+<text class="d-title" x="125" y="34" text-anchor="middle">iPhone, installed PWA</text>
+<text class="d-sub" x="125" y="53" text-anchor="middle">service worker + IndexedDB</text>
+<rect class="d-box" x="250" y="10" width="210" height="56" rx="8"/>
+<text class="d-title" x="355" y="34" text-anchor="middle">Laptop browser</text>
+<text class="d-sub" x="355" y="53" text-anchor="middle">desktop layout, same app</text>
+<path class="d-arrow" d="M125,66 L125,82 L200,82 L200,98" marker-end="url(#stack-ah)"/>
+<path class="d-arrow" d="M355,66 L355,82 L280,82 L280,98" marker-end="url(#stack-ah)"/>
+<rect class="d-box" x="70" y="100" width="340" height="48" rx="8"/>
+<text class="d-title" x="240" y="121" text-anchor="middle">Cloudflare</text>
+<text class="d-sub" x="240" y="139" text-anchor="middle">proxied DNS · client IP in X-Forwarded-For</text>
+<path class="d-arrow" d="M240,148 L240,168" marker-end="url(#stack-ah)"/>
+<rect class="d-box" x="70" y="170" width="340" height="48" rx="8"/>
+<text class="d-title" x="240" y="191" text-anchor="middle">Traefik</text>
+<text class="d-sub" x="240" y="209" text-anchor="middle">routes by Compose labels · Let's Encrypt TLS</text>
+<path class="d-arrow" d="M395,218 L395,298" marker-end="url(#stack-ah)"/>
+<rect class="d-group" x="20" y="238" width="440" height="234" rx="12"/>
+<text class="d-label" x="36" y="258">ONE CONTAINER · DOKPLOY BUILDS ON GIT PUSH</text>
+<rect class="d-box" x="40" y="270" width="400" height="112" rx="8"/>
+<text class="d-sub" x="54" y="289">Litestream, parent process (replicate -exec)</text>
+<rect class="d-box-key" x="60" y="300" width="360" height="64" rx="8"/>
+<text class="d-title" x="240" y="327" text-anchor="middle">SvelteKit (adapter-node)</text>
+<text class="d-sub" x="240" y="347" text-anchor="middle">UI + API · better-sqlite3 + Drizzle</text>
+<path class="d-arrow" d="M165,364 L165,396" marker-start="url(#stack-ah)" marker-end="url(#stack-ah)"/>
+<rect class="d-box-key" x="40" y="398" width="250" height="56" rx="8"/>
+<text class="d-title" x="165" y="422" text-anchor="middle">/data volume</text>
+<text class="d-sub" x="165" y="441" text-anchor="middle">SQLite (WAL mode) + images</text>
+<path class="d-arrow" d="M380,364 L380,508" marker-end="url(#stack-ah)"/>
+<path class="d-arrow" d="M125,454 L125,508" marker-end="url(#stack-ah)"/>
+<text class="d-small" x="133" y="490">WAL streamed in seconds</text>
+<rect class="d-box" x="20" y="510" width="210" height="56" rx="8"/>
+<text class="d-title" x="125" y="534" text-anchor="middle">Cloudflare R2</text>
+<text class="d-sub" x="125" y="553" text-anchor="middle">backups + daily snapshots</text>
+<rect class="d-box" x="270" y="510" width="190" height="56" rx="8"/>
+<text class="d-title" x="365" y="534" text-anchor="middle">ElevenLabs · Haiku</text>
+<text class="d-sub" x="365" y="553" text-anchor="middle">speech-to-text · extraction</text>
+</svg>
+<figcaption>The whole deployment. Both devices hit the same container through Cloudflare and Traefik. Litestream wraps the app process and copies every database write to R2, so a new server can restore from an empty volume.</figcaption>
+</figure>
+
+<h2 id="part-1-deploying-to-dokploy">Part 1: Deploying to Dokploy</h2>
+<h3 id="one-compose-file-routed-by-traefik-labels">One Compose File, Routed by Traefik Labels</h3>
+<p><a href="https://dokploy.com">Dokploy</a> is a self-hosted Heroku: point it at a Git repo, and it builds and runs on every push. I covered the server setup in <a href="/blog/posts/dokploy.html">Migrating Static Sites to Dokploy with Traefik and Let&#39;s Encrypt</a>, so this section sticks to what changes for an app with a database. I use a <strong>Compose</strong> service rather than a plain Dockerfile service, because Compose lets me declare the volume and the routing in the repo instead of clicking them into a dashboard. The file defines one service, a named volume mounted at <code>/data</code> for the database and images, and Traefik labels for the host, the HTTPS entrypoint, and the Let&#39;s Encrypt resolver.</p>
+<p>Things that cost me time:</p>
+<ul>
+<li><strong>Pick one place for routing.</strong> If you declare Traefik labels, don&#39;t also add the domain in Dokploy&#39;s Domains tab. You get two routers for the same host and confusing certificate behavior.</li>
+<li><strong><code>${VAR:?message}</code> stops the deploy with your message</strong> when a required secret is missing. I prefer that to an app that boots and then 500s on login.</li>
+<li><strong>SvelteKit needs <code>ORIGIN</code></strong> set to the exact URL you open, or its CSRF check rejects every form POST in production while dev works fine.</li>
+<li><strong>Behind Cloudflare and Traefik, the client IP is not the last hop.</strong> With a proxied DNS record, the real client sits second from the right in <code>X-Forwarded-For</code>. adapter-node reads that through <code>ADDRESS_HEADER=X-Forwarded-For</code> and <code>XFF_DEPTH=2</code>. Get it wrong and a login lockout locks out Cloudflare instead of the attacker.</li>
+<li><strong>Add a <code>HEALTHCHECK</code></strong> that hits a real endpoint. Dokploy shows container health, and a container that is &quot;running&quot; but can&#39;t answer HTTP is the failure you want to see.</li>
+</ul>
+<h3 id="sqlite-in-production">SQLite in Production</h3>
+<p>For one user, SQLite is the fastest database I have deployed, because no network sits between the app and the data. I set four pragmas when the app opens the file:</p>
+<pre><code class="language-ts">const sqlite = new Database(path);
+sqlite.pragma(&#39;journal_mode = WAL&#39;);   // readers don&#39;t block the writer; Litestream requires it
+sqlite.pragma(&#39;synchronous = NORMAL&#39;); // safe in WAL mode, much faster than FULL
+sqlite.pragma(&#39;foreign_keys = ON&#39;);    // off by default, per connection
+sqlite.pragma(&#39;busy_timeout = 5000&#39;);  // wait for a lock instead of throwing SQLITE_BUSY
+const db = drizzle(sqlite, { schema });
+migrate(db, { migrationsFolder: migrationsDir });
+</code></pre>
+<p>Drizzle runs migrations at startup, so a deploy that changes the schema needs no separate step. <code>better-sqlite3</code> is synchronous, which sounds wrong in Node until you notice that a single-row query takes microseconds and you no longer need <code>await</code> inside transactions.</p>
+<p>The constraint you accept: <strong>one container, one writer.</strong> Never scale the service to two replicas. Two processes writing the same SQLite file over a Docker volume is how you corrupt it.</p>
+<h3 id="litestream-for-backups-and-disaster-recovery">Litestream for Backups and Disaster Recovery</h3>
+<p>The volume survives redeploys. It does not survive the VPS dying. <a href="https://litestream.io">Litestream</a> runs as the container&#39;s parent process, ships WAL changes to S3-compatible storage within seconds, and restores the database on an empty volume:</p>
+<pre><code class="language-sh">#!/bin/sh
+set -eu
+if [ -n &quot;${LITESTREAM_REPLICA_URL:-}&quot; ]; then
+  if [ ! -f &quot;$DATABASE_PATH&quot; ]; then
+    litestream restore -config /app/docker/litestream.yml \
+      -if-db-not-exists -if-replica-exists &quot;$DATABASE_PATH&quot;
+  fi
+  exec litestream replicate -config /app/docker/litestream.yml -exec &quot;node /app/build&quot;
+fi
+exec node /app/build
+</code></pre>
+<p>With <code>-exec</code>, Litestream starts the app as its child and keeps replicating until the app exits, so the app can&#39;t write while replication is down. Moving to a new server is: create the service, set the same environment variables, deploy. The entrypoint finds an empty volume and pulls the database back from R2.</p>
+<p>The <code>litestream.yml</code> reads the bucket URL, R2 endpoint, and keys from environment variables, so the secrets stay in Dokploy. A daily snapshot kept for 30 days sets how far back a point-in-time restore can go.</p>
+<p>Scope the R2 token to that one bucket with Object Read &amp; Write only. If someone breaks into the container, the token reaches nothing else.</p>
+<h3 id="know-which-build-is-live">Know Which Build Is Live</h3>
+<p>A git pre-commit hook bumps the patch version in <code>package.json</code> on every commit. The build bakes it in, and <code>GET /api/health</code> returns <code>{&quot;ok&quot;:true,&quot;version&quot;:&quot;0.0.36&quot;,&quot;built&quot;:&quot;...&quot;}</code>. After a push, I check that number instead of guessing whether Dokploy finished. The service worker names its cache with the same version.</p>
+<h2 id="part-2-looking-native">Part 2: Looking Native</h2>
+<h3 id="decide-the-shell-before-first-paint">Decide the Shell Before First Paint</h3>
+<p>The app has two looks: an iOS-style UI for the installed app and phones, and a denser web UI for a desktop browser. Choosing in a Svelte component means a flash of the wrong layout. A ten-line blocking script in <code>&lt;head&gt;</code> decides first. It checks <code>matchMedia(&#39;(display-mode: standalone)&#39;)</code> (plus <code>navigator.standalone</code>, which older iOS versions use instead) and the window width, then sets a class on <code>&lt;html&gt;</code> and a cookie.</p>
+<p>The cookie lets the server render the right defaults on the next request. The scribe uses it: on the phone, it opens on a blank dictation ready to record, and on the computer it opens the newest dictation ready to copy.</p>
+<h3 id="the-head-tags-that-still-matter-on-ios">The Head Tags That Still Matter on iOS</h3>
+<pre><code class="language-html">&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot; /&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#0B6E75&quot; media=&quot;(prefers-color-scheme: light)&quot; /&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#0E1214&quot; media=&quot;(prefers-color-scheme: dark)&quot; /&gt;
+&lt;meta name=&quot;apple-mobile-web-app-capable&quot; content=&quot;yes&quot; /&gt;
+&lt;meta name=&quot;apple-mobile-web-app-status-bar-style&quot; content=&quot;default&quot; /&gt;
+&lt;meta name=&quot;apple-mobile-web-app-title&quot; content=&quot;EPLog&quot; /&gt;
+&lt;link rel=&quot;manifest&quot; href=&quot;/manifest.webmanifest&quot; /&gt;
+&lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/icons/apple-touch-icon-v2.png&quot; /&gt;
+</code></pre>
+<ul>
+<li><strong><code>viewport-fit=cover</code></strong> lets the page draw under the notch and home indicator. Without it you get white bars above and below the app.</li>
+<li><strong>Version the touch icon&#39;s filename.</strong> iOS holds on to the home-screen icon for weeks. Replacing the file at the same URL changes nothing; <code>-v2.png</code> works.</li>
+<li><strong>Fill in the manifest.</strong> <code>&quot;display&quot;: &quot;standalone&quot;</code>, a sensible <code>start_url</code> (mine opens straight to the case list), and a maskable icon. A <code>share_target</code> also lets Android and desktop share images into the app.</li>
+</ul>
+<h3 id="use-apples-colors-font-and-type-scale">Use Apple&#39;s Colors, Font, and Type Scale</h3>
+<p>To look like iOS, copy iOS&#39;s values. I defined UIKit&#39;s system colors as CSS variables (<code>systemGroupedBackground</code> is <code>#f2f2f7</code>, the separator is <code>rgba(60, 60, 67, 0.29)</code>), redefined them for dark mode under <code>prefers-color-scheme</code>, and set the font stack to <code>-apple-system, BlinkMacSystemFont, system-ui</code>.</p>
+<p>With 17px body text, 34px large titles, uppercase 13px section headers, and grouped lists on a gray background with hairline separators, you&#39;d struggle to tell a screenshot from the Settings app. Keep tap targets at 44px or larger.</p>
+<h3 id="respect-the-safe-areas">Respect the Safe Areas</h3>
+<p>Give each fixed element <code>env(safe-area-inset-*)</code> padding. My page container pads the top by <code>env(safe-area-inset-top)</code> for the status bar, and the bottom by the tab bar height plus <code>env(safe-area-inset-bottom)</code> for the home indicator.</p>
+<p>Use <code>dvh</code>, not <code>vh</code>, for anything sized to the screen. <code>100vh</code> on iOS is the height with the toolbar hidden, so bottom sheets end up behind it.</p>
+<h3 id="a-liquid-glass-tab-bar">A Liquid Glass Tab Bar</h3>
+<p>iOS 26 moved the tab bar off the bottom edge into a floating, translucent capsule, and a flat bar pinned to the bottom now looks like an app nobody has updated. <code>backdrop-filter</code> gets you most of the way:</p>
+<pre><code class="language-css">.tabbar {
+  position: fixed; left: 12px; right: 12px;
+  bottom: max(10px, calc(env(safe-area-inset-bottom) - 12px));
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.55);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),  /* specular rim */
+    0 8px 28px rgb(0 0 0 / 0.14);          /* float off the content */
+}
+</code></pre>
+<p><code>saturate(180%)</code> sells the glass: colors scrolling underneath get richer instead of washing out. The inset white line on top is the specular highlight. Swap the tint and rim for dark mode, and the <code>@supports</code> fallback keeps the text readable where blur isn&#39;t available.</p>
+<h3 id="remove-the-web-tells">Remove the Web Tells</h3>
+<p>Each fix takes one line of CSS:</p>
+<pre><code class="language-css">/* No rubber-band bounce that shows the page behind the app */
+@media (display-mode: standalone) { html, body { overscroll-behavior: none; } }
+
+/* No double-tap zoom (or its delay) on controls; pinch zoom still works */
+a, button, input, select, textarea, label, summary { touch-action: manipulation; }
+
+/* No gray flash on tap */
+body { -webkit-tap-highlight-color: transparent; }
+
+/* Long-pressing a button shouldn&#39;t select its label or open a callout menu */
+button, .btn, .tabbar, h1, h2 { user-select: none; -webkit-touch-callout: none; }
+
+/* Show the pressed state before the server answers */
+.btn:active { opacity: 0.55; transition: none; }
+
+/* Under 16px, iOS zooms the page when an input gets focus */
+input, select, textarea { font-size: 16px; }
+</code></pre>
+<p>Two more in markup: <code>enterkeyhint=&quot;search&quot;</code> or <code>&quot;done&quot;</code> changes the keyboard&#39;s return key, and <code>inputmode=&quot;numeric&quot;</code> gets the number pad without <code>type=&quot;number&quot;</code>&#39;s quirks.</p>
+<h3 id="push-and-pop-transitions">Push and Pop Transitions</h3>
+<p>Navigation gives a web app away fastest. An iOS app slides the new screen in from the right and pushes the old one back. Safari now supports the View Transitions API, so you can do this with no animation library. In SvelteKit&#39;s <code>onNavigate</code> hook, I work out the direction (deeper path is a push, back to a parent or the browser back button is a pop, a tab switch is a crossfade), set it as a <code>data-nav</code> attribute on <code>&lt;html&gt;</code>, and wrap the navigation in <code>document.startViewTransition()</code>. CSS keyframes on <code>::view-transition-new(root)</code> and <code>::view-transition-old(root)</code> do the sliding, with a 0.32 s duration and a <code>cubic-bezier(0.2, 0.9, 0.3, 1)</code> curve that feels close to UIKit.</p>
+<p>Moving the old page 28% left and dimming it while the new one slides in gives you UIKit&#39;s parallax. Turn the animation off under <code>prefers-reduced-motion</code>. Giving the tab bar its own <code>view-transition-name</code> lifts it out of the page snapshot, so it doesn&#39;t slide away with the page.</p>
+<h2 id="part-3-behaving-native">Part 3: Behaving Native</h2>
+<p>Behaving native takes more code than looking native. The app has to keep every dictation, work with no signal, and survive what iOS does to web apps in the background.</p>
+<h3 id="a-service-worker-that-caches-the-shell-and-nothing-else">A Service Worker That Caches the Shell and Nothing Else</h3>
+<p>I cache the built JS and CSS, icons, an offline page, and one static offline form. Pages, API responses, and images go to the network, because I don&#39;t want a cache showing me yesterday&#39;s case list.</p>
+<p>The cache name includes the build version, so each deploy installs a fresh shell and <code>activate</code> deletes the old one. On install, fetch the shell with <code>cache: &#39;reload&#39;</code>, or the browser&#39;s HTTP cache can hand the service worker last month&#39;s icon. The fallback for page loads looks like this:</p>
+<pre><code class="language-ts">const reachable = (r) =&gt; r.status &lt; 500; // the app answered, not a proxy error page
+const offline = async () =&gt; (await caches.match(&#39;/offline.html&#39;)) ?? Response.error();
+
+if (req.mode === &#39;navigate&#39;)
+  e.respondWith(fetch(req).then((r) =&gt; (reachable(r) ? r : offline())).catch(offline));
+</code></pre>
+<p><code>reachable()</code> is the trick I wish I had known first. Behind Cloudflare, a down origin doesn&#39;t make <code>fetch</code> throw. Cloudflare returns its own 502 or 522 page, the fetch &quot;succeeds,&quot; and your offline fallback never runs. Treating 5xx on navigation as offline fixes it.</p>
+<h3 id="tell-the-user-when-a-new-version-is-ready">Tell the User When a New Version Is Ready</h3>
+<p>A home-screen app keeps running the JavaScript it launched with until you close it from the app switcher, which can take days. After a deploy, a new service worker installs and takes control, but the open page keeps running old code. I listen for the swap and offer a reload. I also call <code>registration.update()</code> each time the app returns to the foreground, since I tend to deploy while it sits in the background. One catch: the first install also fires <code>controllerchange</code>, so check whether the page already had a controller before you show the prompt.</p>
+<p>The banner never appears while a recording is running, because a reload would end it.</p>
+<h3 id="recording-audio-on-ios-without-losing-it">Recording Audio on iOS Without Losing It</h3>
+<p><code>MediaRecorder</code> works in Safari and in installed web apps, with four caveats.</p>
+<p><strong>Pick the format the browser supports.</strong> Safari records <code>audio/mp4</code> (AAC); Chrome and Firefox prefer WebM/Opus. Loop through the candidates with <code>MediaRecorder.isTypeSupported()</code> and use the first that passes.</p>
+<p><strong>Write the audio to disk as you record.</strong> iOS kills web pages in the background whenever it wants the memory. If the only copy of an eight-minute dictation is a <code>Blob[]</code> in memory, one stray swipe loses it. <code>recorder.start(5000)</code> fires <code>dataavailable</code> every five seconds, and each slice goes into IndexedDB under a compound key:</p>
+<pre><code class="language-ts">const recId = crypto.randomUUID();
+putAudio({ id: recId, partial: true, mime, created: Date.now(), blob: new Blob([]) });
+recorder.ondataavailable = (e) =&gt; {
+  if (!e.data?.size) return;
+  chunks.push(e.data);                  // in-memory copy, used on a clean stop
+  putChunk(recId, seq++, e.data);       // { recId, seq, blob } keyed by [recId, seq]
+};
+recorder.start(5000);
+</code></pre>
+<p>On the next launch, any item still marked <code>partial</code> is a take the page died in. Its slices are read with <code>IDBKeyRange.bound([recId, 0], [recId, Infinity])</code>, sorted, and joined with <code>new Blob(parts, { type: mime })</code>. Concatenating <code>MediaRecorder</code> slices in order produces the same file as one uninterrupted recording, cut short, so the server sees a normal upload.</p>
+<p><strong>Keep the screen on, because iOS stops the mic when it locks.</strong> <code>navigator.wakeLock.request(&#39;screen&#39;)</code> keeps the display awake while recording, and it has to be re-requested on every return to the foreground because the system releases it when the page is hidden. If the phone locks anyway, iOS cuts the microphone, and in my testing it often doesn&#39;t come back even when the track reports <code>readyState: &#39;live&#39;</code>. So I don&#39;t trust the track. In the <code>visibilitychange</code> handler, I note the time when the page goes hidden (and save any unsaved edits, since <code>pagehide</code> and <code>beforeunload</code> are unreliable on iOS). When the page comes back, if it was gone for more than two seconds, I stop the recorder, save everything up to the lock, and tell the user the mic stopped.</p>
+<p>The next take appends to the same transcript, so you resume with one tap.</p>
+<p><strong>Handle a call taking the mic.</strong> A phone call or another app grabbing audio ends the track, and <code>track.onended</code> stops the recorder and saves what it captured.</p>
+<p><strong>Make the screen-on requirement livable.</strong> Keeping the screen on means a bright phone on the desk. A &quot;Dim&quot; button covers the screen in a full-screen black element. On an OLED iPhone, black pixels are off, so the display stays awake at almost no battery, and a tap anywhere brings the controls back.</p>
+<h3 id="idempotent-uploads-or-how-to-retry-without-duplicates">Idempotent Uploads, or How to Retry Without Duplicates</h3>
+<p>The phone uploads each finished take, and the audio stays in IndexedDB until the server confirms it has the transcript. Bad signal means retries, and retries on a &quot;transcribe and append&quot; endpoint mean the same paragraph pasted into the note twice.</p>
+<p>The phone gives each upload its own id. The server records that id in a <code>dictation_uploads</code> table, in the same SQLite transaction that appends the text to the dictation. If the id is already in the table, the transaction returns the dictation unchanged.</p>
+<p>Before calling the speech-to-text API at all, the endpoint checks whether that <code>upload_id</code> already has text and returns it. A retry after a success costs neither a duplicate paragraph nor a second transcription bill.</p>
+<p>The client splits errors into <strong>permanent</strong> (bad audio, deleted dictation: drop the local copy and say so) and <strong>transient</strong> (network, 5xx: keep it and retry). Pending uploads retry on page load and on the <code>online</code> event. Safari has no Background Sync API, so a queued upload waits until you next open the app.</p>
+<figure class="diagram">
+<svg viewBox="0 0 480 590" role="img" aria-labelledby="dict-title dict-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="dict-title">The life of a dictation</title>
+<desc id="dict-desc">On the phone: record with MediaRecorder, save each five-second slice to IndexedDB, stop and join the slices, then upload with a client upload_id. If the phone locks, a call takes the mic, or iOS kills the page, the saved slices are rebuilt into a take on the next launch. If the upload fails, the audio stays on the phone and retries. On the server: if the upload_id was already seen, the saved text is returned without transcribing again. Otherwise the audio is transcribed and appended in one transaction with the upload_id. Once the server confirms, the phone deletes its local copy.</desc>
+<defs>
+<marker id="dict-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dict-ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head-fail" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<text class="d-label" x="20" y="26">ON THE PHONE</text>
+<text class="d-label" x="290" y="26" style="fill: var(--accent-color)">WHAT CAN GO WRONG</text>
+<rect class="d-box" x="20" y="40" width="250" height="50" rx="8"/>
+<text class="d-title" x="34" y="61">1. Record</text>
+<text class="d-sub" x="34" y="79">MediaRecorder, start(5000)</text>
+<path class="d-arrow" d="M145,90 L145,114" marker-end="url(#dict-ah)"/>
+<rect class="d-box-key" x="20" y="116" width="250" height="50" rx="8"/>
+<text class="d-title" x="34" y="137">2. Save each 5 s slice</text>
+<text class="d-sub" x="34" y="155">IndexedDB, keyed [recId, seq]</text>
+<path class="d-arrow" d="M145,166 L145,190" marker-end="url(#dict-ah)"/>
+<rect class="d-box" x="20" y="192" width="250" height="50" rx="8"/>
+<text class="d-title" x="34" y="213">3. Stop</text>
+<text class="d-sub" x="34" y="231">join the slices into one Blob</text>
+<path class="d-arrow" d="M145,242 L145,266" marker-end="url(#dict-ah)"/>
+<rect class="d-box-key" x="20" y="268" width="250" height="50" rx="8"/>
+<text class="d-title" x="34" y="289">4. Upload with an upload_id</text>
+<text class="d-sub" x="34" y="307">audio stays in IndexedDB for now</text>
+<rect class="d-fail" x="290" y="112" width="170" height="66" rx="8"/>
+<text class="d-title" x="302" y="133">Page dies mid-take</text>
+<text class="d-sub" x="302" y="151">lock, call, or iOS kill;</text>
+<text class="d-sub" x="302" y="167">next launch rebuilds it</text>
+<path class="d-arrow-fail" d="M375,178 L375,217 L272,217" marker-end="url(#dict-ahf)"/>
+<rect class="d-fail" x="290" y="262" width="170" height="66" rx="8"/>
+<text class="d-title" x="302" y="283">No signal or 5xx</text>
+<text class="d-sub" x="302" y="301">audio stays on phone;</text>
+<text class="d-sub" x="302" y="317">retry on open or online</text>
+<path class="d-arrow-fail" d="M270,284 L288,284" marker-end="url(#dict-ahf)"/>
+<path class="d-arrow-fail" d="M290,304 L272,304" marker-end="url(#dict-ahf)"/>
+<line class="d-rule" x1="20" y1="340" x2="460" y2="340"/>
+<text class="d-label" x="20" y="358">ON THE SERVER</text>
+<path class="d-arrow" d="M145,318 L145,368" marker-end="url(#dict-ah)"/>
+<rect class="d-box" x="20" y="370" width="250" height="50" rx="8"/>
+<text class="d-title" x="34" y="391">5. Seen this upload_id?</text>
+<text class="d-sub" x="34" y="409">checked before speech-to-text</text>
+<path class="d-arrow" d="M270,395 L288,395" marker-end="url(#dict-ah)"/>
+<text class="d-small" x="271" y="388">yes</text>
+<rect class="d-box" x="290" y="370" width="170" height="50" rx="8"/>
+<text class="d-title" x="302" y="391">Return saved text</text>
+<text class="d-sub" x="302" y="409">no second transcription</text>
+<path class="d-arrow" d="M145,420 L145,444" marker-end="url(#dict-ah)"/>
+<text class="d-small" x="153" y="437">no</text>
+<rect class="d-box" x="20" y="446" width="250" height="50" rx="8"/>
+<text class="d-title" x="34" y="467">6. Transcribe and append</text>
+<text class="d-sub" x="34" y="485">text + upload_id in one transaction</text>
+<path class="d-arrow" d="M145,496 L145,520" marker-end="url(#dict-ah)"/>
+<path class="d-arrow" d="M375,420 L375,547 L272,547" marker-end="url(#dict-ah)"/>
+<rect class="d-box-key" x="20" y="522" width="250" height="50" rx="8"/>
+<text class="d-title" x="34" y="543">7. Server confirms</text>
+<text class="d-sub" x="34" y="561">phone deletes its local copy</text>
+</svg>
+<figcaption>Every dictation, from the microphone to the database. The audio stays on the phone until the server confirms it has the text, and the upload_id makes every retry safe: a duplicate returns the saved text instead of pasting the paragraph twice.</figcaption>
+</figure>
+
+<p>The offline New Case form follows the same rule: each case gets a <code>crypto.randomUUID()</code> on the device, sits in IndexedDB until the server confirms it, and the server treats a repeated id as already saved. A banner shows how many are waiting.</p>
+<h3 id="syncing-between-phone-and-computer-without-a-sync-engine">Syncing Between Phone and Computer Without a Sync Engine</h3>
+<p>I dictate on the phone and copy the note on the computer. I looked at CRDTs and local-first sync libraries and decided I didn&#39;t need them. One person edits one dictation at a time, so last write wins is correct, provided neither device clobbers text someone is typing.</p>
+<ul>
+<li><strong>Debounced saves.</strong> Edits save 800 ms after the last keystroke, and again the moment you leave the page.</li>
+<li><strong>Polling.</strong> Every 15 seconds, and on every return to the foreground, the client fetches the list of dictations with their <code>updatedAt</code>. If the open dictation changed on the server, it refetches it.</li>
+<li><strong>Never overwrite local work.</strong> The client skips a refresh if the local draft has unsaved changes or your cursor sits in a text field.</li>
+</ul>
+<p>That&#39;s about 40 lines. WebSockets or server-sent events would cut the latency, but I take longer than 15 seconds to walk from the procedure room to a computer, and polling survives proxies, sleeping laptops, and dropped connections with no reconnect logic.</p>
+<h2 id="part-4-the-scribe-pipeline-briefly">Part 4: The Scribe Pipeline, Briefly</h2>
+<p>I keep the LLM out of the prose.</p>
+<ol>
+<li><strong>Speech-to-text.</strong> ElevenLabs Scribe v2 Medical, with a list of keyterms (device manufacturers, lead models, sheath names, drugs) sent with each request. Medical terms are where general dictation fails; I wrote about that in <a href="/blog/posts/local_whisper_dictation.html">the local Whisper post</a>. The provider sits behind a small interface, so swapping in OpenAI is an environment variable.</li>
+<li><strong>Extraction.</strong> One Claude Haiku call with a single tool, <code>record_procedure</code>, whose JSON schema comes from the note template: device type, leads, thresholds, sedation, complications. The model fills the schema. It doesn&#39;t write prose.</li>
+<li><strong>Assembly.</strong> Code renders the note from a plain-text template and the extracted fields. Fixed text never changes from one note to the next, and any field that wasn&#39;t dictated renders as <code>____</code> with a &quot;Check before using&quot; warning instead of a guess.</li>
+</ol>
+<p>Because code writes every sentence, I can test the output. A golden-file test suite renders fictional cases through the templates and diffs each note against the expected text, and the Dockerfile runs <code>npm test</code> during the build, so a template regression fails the deploy instead of reaching a chart.</p>
+<h2 id="what-still-doesnt-work-on-ios">What Still Doesn&#39;t Work on iOS</h2>
+<p>Five limits still shape the design:</p>
+<ul>
+<li><strong>No background audio.</strong> Lock the screen and the mic stops. Plan around it: wake lock, save as you go, make resuming one tap.</li>
+<li><strong>No Background Sync.</strong> Queued work runs when the app is open, not when the network returns.</li>
+<li><strong>Update lag.</strong> The installed app runs old code until you close or reload it. Build the update prompt early.</li>
+<li><strong>Icon and splash caching.</strong> Version the filenames.</li>
+<li><strong>Testing is manual.</strong> Simulator Safari is close but not identical to an installed web app on a device. Test recording, locking, and backgrounding on a real phone, installed to the home screen, on cellular.</li>
+</ul>
+<h2 id="bottom-line">Bottom Line</h2>
+<p>My checklist, ordered by payoff:</p>
+<ol>
+<li><code>viewport-fit=cover</code> and safe-area padding everywhere.</li>
+<li>UIKit&#39;s real colors, 17px system font, 44px targets.</li>
+<li>Kill the web tells: overscroll, double-tap zoom, tap highlight, text selection on chrome, sub-16px inputs.</li>
+<li>View Transitions for push and pop.</li>
+<li>A shell-only service worker that treats proxy 5xx as offline, plus an update prompt.</li>
+<li>Save user input to IndexedDB before the network sees it, and give every upload a client id.</li>
+<li>One container, SQLite in WAL mode, Litestream to object storage, deployed by Dokploy on <code>git push</code>.</li>
+</ol>
+<p>I ship several times a day from my laptop, check <code>/api/health</code> for the new version, and see &quot;A new version is ready&quot; the next time I open the app on my phone. One codebase runs on both devices, and I haven&#39;t opened TestFlight since.</p>
+
+                </div>
+                
+                <div class="post-nav">
+                    <a href="../index.html">← Back to Blog</a>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; <script>document.write(new Date().getFullYear())</script> Dr. Matt Segar. All rights reserved.</p>
+            <p><a href="/sitemap.xml">Sitemap</a> | <a href="/privacy-policy.html">Privacy Policy</a></p>
+        </div>
+    </footer>
+
+    <!-- External JS file for theme toggle -->
+    <script src="../../assets/js/theme-toggle.js?v=a31ddf85"></script>
+</body>
+</html>

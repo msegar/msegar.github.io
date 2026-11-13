@@ -797,3 +797,38 @@ footer a:hover {
     overflow-x: auto;
   }
 }
+
+/* Inline SVG diagrams in posts */
+.post-content figure.diagram {
+  margin: 30px 0;
+}
+
+.post-content figure.diagram svg {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 0 auto;
+  font-family: var(--body-font);
+}
+
+.post-content figure.diagram figcaption {
+  font-size: 0.9rem;
+  color: var(--light-text);
+  line-height: 1.5;
+  margin-top: 12px;
+}
+
+.diagram .d-box { fill: var(--light-background); stroke: var(--border-color); stroke-width: 1.5; }
+.diagram .d-box-key { fill: var(--light-background); stroke: var(--primary-color); stroke-width: 2; }
+.diagram .d-group { fill: none; stroke: var(--primary-color); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.diagram .d-fail { fill: var(--background-color); stroke: var(--accent-color); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.diagram .d-title { fill: var(--text-color); font-size: 14px; font-weight: 600; }
+.diagram .d-sub { fill: var(--light-text); font-size: 12px; }
+.diagram .d-label { fill: var(--primary-color); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; }
+.diagram .d-small { fill: var(--light-text); font-size: 11px; font-style: italic; }
+.diagram .d-arrow { fill: none; stroke: var(--light-text); stroke-width: 1.5; }
+.diagram .d-arrow-fail { fill: none; stroke: var(--accent-color); stroke-width: 1.5; }
+.diagram .d-rule { stroke: var(--border-color); stroke-width: 1; stroke-dasharray: 3 3; }
+.diagram .d-head { fill: var(--light-text); }
+.diagram .d-head-fail { fill: var(--accent-color); }
