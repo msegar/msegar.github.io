@@ -1,6 +1,6 @@
 ---
 title: Building a Simple Static Blog with JavaScript and Markdown
-description: How to create a lightweight, SEO-friendly blog using markdown files, JavaScript, and static HTML templates
+description: How to create a lightweight, SEO-friendly blog from Markdown files, a Node.js build script, and static HTML templates, with meta tags, structured data, and sitemaps.
 date: 2025-03-30
 img: ../assets/images/static-blog.png
 categories: [JavaScript, Markdown, Web Development]

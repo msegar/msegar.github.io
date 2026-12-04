@@ -1,6 +1,6 @@
 ---
 title: R Plumber API on Heroku
-description: Deploy a R Plumber API on Heroku for serving machine learning models
+description: Step-by-step guide to deploying an R Plumber API on Heroku with Docker to serve machine learning models, including the init.R, app.R, and plumber.R setup.
 date: 2025-02-27
 img: ../assets/images/heroku.png
 categories: [R, API, Deployment, Heroku]

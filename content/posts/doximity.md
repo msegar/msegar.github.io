@@ -1,6 +1,6 @@
 ---
 title:  Doximity AI Scribe Experience
-description: My experience using Doximity's new AI Scribe feature for cardiology documentation including setup and workflow.
+description: My experience using Doximity AI Scribe for cardiology documentation, including setup, a recording workflow that starts before entering the room, and templates.
 date: 2025-07-28
 img: ../assets/images/doximity.png
 categories: [AI]

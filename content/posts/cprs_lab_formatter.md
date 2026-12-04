@@ -1,6 +1,6 @@
 ---
 title: CPRS Lab Formatter
-description: Making Lab Data Easier to See for VA CPRS EHR
+description: A free tool that reformats VA CPRS lab results into readable tables and trends, with automatic anion gap, corrected calcium, ABG, and MELD calculations.
 date: 2025-03-14
 img: ../assets/images/cprs.png
 categories: [Healthcare, VA, Data Visualization, Tools]

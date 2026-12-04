@@ -61,3 +61,36 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  indexnow:
+    # Tell Bing and other IndexNow engines which public pages changed in this push
+    if: github.event_name == 'push'
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Submit changed URLs to IndexNow
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          KEY=dff8116627b68f7e13e5ccf1c6dd27ff
+          HOST=segar.me
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then BEFORE="$AFTER~1"; fi
+          # Changed .html files -> public URLs, kept only if listed in sitemap.xml
+          URLS=$(git diff --name-only "$BEFORE" "$AFTER" -- '*.html' \
+            | sed -e 's#^index\.html$##' -e "s#^#https://$HOST/#" \
+            | grep -Fxf <(grep -o '<loc>[^<]*</loc>' sitemap.xml | sed -E 's#</?loc>##g') || true)
+          if [ -z "$URLS" ]; then echo "No public pages changed"; exit 0; fi
+          echo "$URLS"
+          BODY=$(jq -n --arg host "$HOST" --arg key "$KEY" --arg loc "https://$HOST/$KEY.txt" \
+            --argjson urls "$(printf '%s\n' "$URLS" | jq -R . | jq -s .)" \
+            '{host:$host,key:$key,keyLocation:$loc,urlList:$urls}')
+          curl -sS -o /dev/stderr -w "IndexNow HTTP %{http_code}\n" \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            -d "$BODY" https://api.indexnow.org/indexnow

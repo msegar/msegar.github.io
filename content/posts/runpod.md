@@ -1,6 +1,6 @@
 ---
 title: Embedding 500K Medical Texts with PubMedBERT on RunPod
-description: A practical guide to running large-scale biomedical embeddings on GPU.
+description: How I embedded 506,205 biomedical texts with PubMedBERT on a RunPod RTX 4090 in about 1.5 hours for under $1, plus the setup gotchas that cost me hours.
 date: 2026-01-18
 img: ../assets/images/runpod.png
 categories: [Python, Machine Learning, NLP, GPU]

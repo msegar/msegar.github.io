@@ -1,6 +1,6 @@
 ---
 title:  Weather Variability
-description: Which US county has the highest variation in daily weather?
+description: Using NOAA daily temperatures from 8,000+ US weather stations and R to map which counties have the biggest day-to-day weather swings. The Midwest wins.
 date: 2025-02-27
 img: ../assets/images/weather.png
 categories: [R, Weather, Cardiology]

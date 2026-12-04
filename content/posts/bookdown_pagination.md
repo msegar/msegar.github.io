@@ -1,6 +1,6 @@
 ---
 title:  R Bookdown Pagination
-description: Understanding KDP pagination with R Bookdown
+description: "How to fix the Amazon KDP pagination error in R Bookdown: roman-numeral front matter, main content starting on page 1, and a two-sided print layout via LaTeX."
 date: 2025-02-28
 img: ../assets/images/bookdown.png
 categories: [R, Bookdown]
